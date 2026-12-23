@@ -148,6 +148,7 @@ button {
 .demo {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.1rem 1.5rem;
   padding: 0.6rem var(--gutter);
@@ -162,6 +163,56 @@ button {
 
 .demo-switch {
   font-weight: 650;
+}
+
+/* Ba mức chuyển động */
+.motion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.9rem;
+}
+
+.motion[data-wait] {
+  visibility: hidden;
+}
+
+.motion legend {
+  float: left; /* để legend xếp hàng cùng ba nút */
+  font-weight: 400;
+}
+
+.motion label {
+  position: relative;
+  padding-block: 0.15rem;
+  cursor: pointer;
+}
+
+.motion input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.motion span {
+  color: var(--leaf);
+}
+
+.motion input:checked + span {
+  color: #fff;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.motion input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 .demo :focus-visible,
@@ -273,7 +324,7 @@ button {
 
 .swing svg {
   transform-origin: 50% 12%;
-  animation: swing 0.9s ease-out;
+  animation: swing 0.9s 0.65s ease-out; /* đợi ảnh túi bay tới */
 }
 
 @keyframes swing {
@@ -309,13 +360,22 @@ button {
   text-wrap: pretty;
 }
 
+.way {
+  white-space: nowrap;
+}
+
 .hero h1 a {
   color: #fff;
-  white-space: nowrap;
   text-decoration-color: var(--leaf);
   text-decoration-thickness: 2px;
+  transition: text-decoration-color 0.3s;
   text-decoration-skip-ink: none;
   text-underline-offset: 0.21em;
+}
+
+.hero h1 .on {
+  text-decoration-color: #fff;
+  text-decoration-thickness: 5px;
 }
 
 .hero-photos {
@@ -327,21 +387,37 @@ button {
 .hero-photo {
   position: absolute;
   inset: 0;
-  opacity: 0;
   visibility: hidden;
-  transform: scale(1.04);
-  transition:
-    opacity 0.45s,
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    visibility 0s 0.45s;
+}
+
+/* Ảnh cũ nằm lại bên dưới tới khi ảnh mới kéo lên che hết. */
+.hero-photo.was {
+  visibility: visible;
 }
 
 .hero-photo.on {
   z-index: 1;
-  opacity: 1;
   visibility: visible;
-  transform: none;
-  transition-delay: 0s;
+}
+
+.hero-photo.was ~ .on,
+.hero-photo.on:has(~ .was) {
+  animation: arch 1.1s cubic-bezier(0.25, 0.8, 0.2, 1) both;
+}
+
+/* Khung ảnh mở ra theo hình vòm của quai túi */
+@keyframes arch {
+  from {
+    clip-path: inset(100% 24% 0 24% round 50vw 50vw 0 0);
+  }
+
+  60% {
+    clip-path: inset(6% 4% 0 4% round 50vw 50vw 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
 }
 
 .hero-photo img {
@@ -366,6 +442,13 @@ button {
 .tile img {
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  transform-origin: 50% 0;
+}
+
+.tile > .tile-photo {
+  min-height: 0;
+  padding: 0;
+  overflow: clip;
 }
 
 .tile > span {
@@ -1177,6 +1260,10 @@ legend span {
     grid-template-rows: minmax(0, 1fr) auto auto auto;
   }
 
+  .wide .tile-photo {
+    height: 100%;
+  }
+
   .wide img {
     height: 100%;
     aspect-ratio: auto;
@@ -1259,9 +1346,107 @@ legend span {
 
 /* ---------- Chuyển động ---------- */
 
+/* Người xem chọn mức trên thanh đầu trang: data-motion là full, some hoặc off. */
+
+.flying {
+  position: fixed;
+  z-index: 6;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.shots.changed img {
+  animation: arch 0.9s cubic-bezier(0.25, 0.8, 0.2, 1) both;
+}
+
+/* Mép ảnh tan vào nền trang để lúc túi nghiêng không lộ khung ảnh */
+[data-swing] img {
+  mask:
+    linear-gradient(to right, transparent, #000 5% 95%, transparent),
+    linear-gradient(to top, transparent, #000 4%);
+  mask-composite: intersect;
+}
+
+/* Quai trên logo nhấc lên khi lướt qua, như quai trên nút mua */
+.logo-word::before {
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.foot-word {
+  transform-origin: 1.06em 0.2em;
+}
+
+/* Hình tỉ lệ tự vẽ: thân túi mọc lên, quai vẽ theo, rồi tới tờ A4 và điện thoại */
+.scale-bag,
+.scale-handle,
+.scale-thing,
+.scale text {
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    stroke-dashoffset 0.9s 0.5s ease-in-out,
+    opacity 0.5s 0.9s;
+}
+
+.scale-bag,
+.scale-thing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.scale-thing {
+  transition-delay: 0.7s;
+}
+
+.scale-thing ~ .scale-thing {
+  transition-delay: 0.9s;
+}
+
+.scale-handle {
+  stroke-dasharray: 1;
+}
+
+.wait .scale-bag,
+.wait .scale-thing {
+  transform: scaleY(0);
+}
+
+.wait .scale-handle {
+  stroke-dashoffset: 1;
+}
+
+.wait text {
+  opacity: 0;
+}
+
+/* Ba lời hứa trồi lên lần lượt */
+.promise dt {
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  clip-path: inset(-20% -5%);
+}
+
+.promise div:nth-child(2) dt {
+  transition-delay: 0.15s;
+}
+
+.promise div:nth-child(3) dt {
+  transition-delay: 0.3s;
+}
+
+.wait dt {
+  transform: translateY(70%);
+  clip-path: inset(-20% -5% 100%);
+}
+
 @media (hover: hover) {
   .grab:hover:enabled::before {
     transform: translateY(-0.5rem) scaleY(1.12);
+  }
+
+  .logo:hover .logo-word::before {
+    transform: translateY(-0.06em) scaleY(1.15);
   }
 
   .solid:hover {
@@ -1279,10 +1464,124 @@ legend span {
   }
 }
 
+/* Theo tay cuộn. Trình duyệt cũ thì đứng yên ở hình cuối. */
+@supports (animation-timeline: view()) {
+  /* Ảnh có cảnh nền: lùi máy ra dần */
+  .tile:not([data-swing]) img {
+    animation: step-back linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 70%;
+  }
+
+  /* Mức Nhiều: túi được thả xuống từ phía trên */
+  [data-motion="full"] .tile[data-swing] img {
+    animation: lower linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+}
+
+@keyframes step-back {
+  from {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes lower {
+  from {
+    transform: translateY(-34%);
+  }
+}
+
+/* Mức Nhiều: các nơi trong câu hỏi treo lên lần lượt như túi treo lên móc */
+[data-motion="full"] .way {
+  display: inline-block;
+  transform-origin: 30% -20%;
+  animation: hang 1.5s ease-out both;
+}
+
+[data-motion="full"] .way:nth-of-type(2) {
+  animation-delay: 0.09s;
+}
+
+[data-motion="full"] .way:nth-of-type(3) {
+  animation-delay: 0.18s;
+}
+
+[data-motion="full"] .way:nth-of-type(4) {
+  animation-delay: 0.27s;
+}
+
+[data-motion="full"] .way:nth-of-type(5) {
+  animation-delay: 0.36s;
+}
+
+[data-motion="full"] .way:nth-of-type(6) {
+  animation-delay: 0.45s;
+}
+
+[data-motion="full"] .way:nth-of-type(7) {
+  animation-delay: 0.54s;
+}
+
+[data-motion="full"] .way:nth-of-type(8) {
+  animation-delay: 0.63s;
+}
+
+@keyframes hang {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.7em) rotate(-9deg);
+  }
+
+  25% {
+    opacity: 1;
+    transform: rotate(7deg);
+  }
+
+  45% {
+    transform: rotate(-4.5deg);
+  }
+
+  65% {
+    transform: rotate(2.5deg);
+  }
+
+  83% {
+    transform: rotate(-1deg);
+  }
+}
+
+/* Chuyển trang: ảnh túi vừa bấm bay thành ảnh lớn, xem public/chuyen-dong.js.
+   Luật bật chuyển cảnh nằm trong src/layouts/Base.astro. */
+.head {
+  view-transition-name: dau;
+}
+
+::view-transition-group(tui) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+::view-transition-old(tui),
+::view-transition-new(tui) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Mức Tắt, hoặc máy đặt giảm chuyển động mà chưa chọn mức nào */
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion]) *,
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after {
     animation: none !important;
     transition: none !important;
   }

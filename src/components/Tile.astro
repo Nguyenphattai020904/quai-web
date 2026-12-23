@@ -17,10 +17,14 @@ interface Props {
 const { id, colorId, photo, sizes, eager, showColor = false, class: extra } = Astro.props;
 const b = bag(id)!;
 const c = color(id, colorId ?? b.colors[0].id)!;
+const name = photo ?? c.photos[0];
+// Ảnh nền studio trùng màu trang nên xoay ảnh thì chỉ thấy chiếc túi đung đưa.
+// Ảnh nền hồng, ảnh nhiều túi và ảnh túi bị mép ảnh cắt thì không.
+const still = ["cho-xam-1", "so-hai-mau", "cho-nau-1", "pho-den-2", "pho-nau-2", "quan-than-1", "so-hong-2", "so-xanh-3", "truong-be-1", "truong-nau-1"].includes(name);
 ---
 
-<a class:list={["tile", extra]} href={`/tui/${id}/${c === b.colors[0] ? "" : `#${c.id}`}`} data-kind={b.kind}>
-  <Photo name={photo ?? c.photos[0]} alt="" sizes={sizes} eager={eager} />
+<a class:list={["tile", extra]} href={`/tui/${id}/${c === b.colors[0] ? "" : `#${c.id}`}`} data-kind={b.kind} data-swing={still ? undefined : ""}>
+  <span class="tile-photo"><Photo name={name} alt="" sizes={sizes} eager={eager} /></span>
   <span class="tile-name">{b.name}</span>
   <span class="tile-type">{showColor ? `${b.type}, ${c.name.toLowerCase()}` : b.type}</span>
   <span class="tile-price"><Price id={id} /><span class="tile-out" data-out={`${id}/${c.id}`} hidden>Hết hàng</span></span>

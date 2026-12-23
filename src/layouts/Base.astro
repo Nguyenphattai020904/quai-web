@@ -1,5 +1,6 @@
 ---
 import latinUrl from "../fonts/archivo-latin.woff2?url";
+import Motion from "../components/Motion.astro";
 import vietnameseUrl from "../fonts/archivo-vietnamese.woff2?url";
 import "../styles.css";
 
@@ -31,12 +32,16 @@ const url = new URL(here, Astro.site);
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL("/chia-se.jpg", Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* Nằm ngay đây vì để trong file CSS thì trình duyệt có lúc đọc không kịp. Đổi chữ nào thì đổi mã băm trong public/_headers */}
+    <style is:inline set:html={"@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}"} />
+    <script is:inline src="/chuyen-dong.js"></script>
     <link rel="preload" href={latinUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={vietnameseUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body class:list={[extra, { owner }]}>
     <aside class="demo" aria-label="Về bản mẫu này">
       <p>Bản mẫu do <a href="https://nguyenphattai.id.vn/">Nguyễn Phát Tài</a> làm, không bán hàng thật.</p>
+      <Motion />
       {owner ? <a class="demo-switch" href="/">Ra cửa hàng</a> : <a class="demo-switch" href="/quan-tri/">Xem phía chủ shop</a>}
     </aside>
     <header class="head">
@@ -71,7 +76,7 @@ const url = new URL(here, Astro.site);
     {
       !owner && (
         <footer class="foot">
-          <p class="foot-word" aria-hidden="true">Quai</p>
+          <p class="foot-word" aria-hidden="true" data-swing>Quai</p>
           <div class="foot-text">
             <p>
               Quai là thương hiệu giả định. Tên túi, giá và số đo đều là dữ liệu mẫu. Đơn bạn đặt thử chỉ nằm trong trình duyệt của bạn, không gửi đi đâu.
@@ -88,5 +93,6 @@ const url = new URL(here, Astro.site);
       )
     }
     <script src="../scripts/chung.js"></script>
+    <script src="../scripts/dong.js"></script>
   </body>
 </html>

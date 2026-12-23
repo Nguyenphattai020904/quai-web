@@ -2,7 +2,6 @@
 const buttons = [...document.querySelectorAll("[data-filter]")];
 const tiles = document.querySelectorAll("[data-kind]");
 const found = document.querySelector("[data-found]");
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const apply = (kind) => {
   let n = 0;
@@ -13,7 +12,7 @@ const apply = (kind) => {
 
 const go = (kind) => {
   const run = () => (found.textContent = `Đang hiện ${apply(kind)} túi`);
-  if (document.startViewTransition && !calm.matches) document.startViewTransition(run).ready.catch(() => {});
+  if (document.startViewTransition && document.documentElement.dataset.motion !== "off") document.startViewTransition(run).ready.catch(() => {});
   else run();
   history.replaceState(null, "", kind ? `#${kind}` : location.pathname);
 };

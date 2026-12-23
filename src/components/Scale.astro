@@ -17,9 +17,9 @@ const r = Math.min(w * 0.32, handle);
 const arc = `M${w / 2 - r} ${top - h}v${-(handle - r)}a${r} ${r} 0 0 1 ${2 * r} 0v${handle - r}`;
 ---
 
-<figure class="scale">
+<figure class="scale" data-draw>
   <svg viewBox={`-0.5 0 ${width + 1} ${top + 0.5}`} role="img" aria-label={`Túi ${name} rộng ${w} cm, cao ${h} cm, dày ${d} cm, đặt cạnh tờ giấy A4 và điện thoại`}>
-    <path class="scale-handle" d={arc}></path>
+    <path class="scale-handle" d={arc} pathLength="1"></path>
     <rect class="scale-bag" x="0" y={top - h} width={w} height={h}></rect>
     <rect class="scale-thing" x={a4} y={top - 29.7} width="21" height="29.7"></rect>
     <rect class="scale-thing" x={phone} y={top - 16} width="7.6" height="16" rx="1.2"></rect>

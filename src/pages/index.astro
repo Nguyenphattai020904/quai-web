@@ -16,7 +16,7 @@ const ways = [
   ["hen", "hen-be-1"],
 ].map(([id, photo]) => ({ ...BAGS.find((b) => b.id === id)!, photo }));
 const first = "quan"; // bàn tay cầm quai túi
-const join = (i: number) => (i === ways.length - 1 ? "?" : i === ways.length - 2 ? " hay " : ", ");
+const last = ways.length - 1;
 const quarter = "(min-width: 60rem) 25vw, 50vw";
 const half = "(min-width: 60rem) 50vw, 100vw";
 ---
@@ -26,7 +26,7 @@ const half = "(min-width: 60rem) 50vw, 100vw";
     <section class="hero">
       <h1>
         Hôm nay bạn{" "}
-        {ways.map((b, i) => <Fragment><a href={`/tui/${b.id}/`} data-way={b.id}>{b.go}</a>{join(i)}</Fragment>)}
+        {ways.map((b, i) => <Fragment>{i === last && "hay "}<span class="way"><a href={`/tui/${b.id}/`} class:list={{ on: b.id === first }} data-way={b.id}>{b.go}</a>{i === last ? "?" : i < last - 1 && ","}</span>{" "}</Fragment>)}
       </h1>
       <div class="hero-photos" aria-hidden="true">
         {ways.map((b) => <div class:list={["hero-photo", { on: b.id === first }]} data-photo={b.id}><Photo name={b.photo} alt="" sizes="(min-width: 60rem) 42vw, 100vw" eager={b.id === first} /></div>)}
@@ -51,7 +51,7 @@ const half = "(min-width: 60rem) 50vw, 100vw";
 
     <section class="promise">
       <h2>Mua trước, hối hận sau vẫn kịp</h2>
-      <dl>
+      <dl data-draw>
         <div><dt>2 đến 4 ngày</dt><dd>túi tới tay bạn, ở tỉnh nào cũng vậy.</dd></div>
         <div><dt>Mở ra xem</dt><dd>rồi mới trả tiền cho người giao.</dd></div>
         <div><dt>7 ngày</dt><dd>để đổi màu, đổi kiểu, hoặc trả lại.</dd></div>
