@@ -1,0 +1,63 @@
+---
+import Photo from "../components/Photo.astro";
+import Tile from "../components/Tile.astro";
+import Base from "../layouts/Base.astro";
+import { BAGS } from "../tui.mjs";
+
+// Thứ tự nơi đến trong câu hỏi, và ảnh hiện ra khi chỉ vào từng nơi.
+const ways = [
+  ["pho", "pho-den-2"],
+  ["cho", "cho-nau-1"],
+  ["so", "so-xanh-3"],
+  ["ga", "ga-nau-1"],
+  ["truong", "truong-be-1"],
+  ["quan", "quan-than-1"],
+  ["tiec", "tiec-do-1"],
+  ["hen", "hen-be-1"],
+].map(([id, photo]) => ({ ...BAGS.find((b) => b.id === id)!, photo }));
+const first = "quan"; // bàn tay cầm quai túi
+const join = (i: number) => (i === ways.length - 1 ? "?" : i === ways.length - 2 ? " hay " : ", ");
+const quarter = "(min-width: 60rem) 25vw, 50vw";
+const half = "(min-width: 60rem) 50vw, 100vw";
+---
+
+<Base title="Quai, túi xách cho từng nơi bạn đến" description="Tám chiếc túi, mỗi chiếc đặt tên theo nơi nó đi cùng bạn. Website mẫu, không bán hàng thật.">
+  <main>
+    <section class="hero">
+      <h1>
+        Hôm nay bạn{" "}
+        {ways.map((b, i) => <Fragment><a href={`/tui/${b.id}/`} data-way={b.id}>{b.go}</a>{join(i)}</Fragment>)}
+      </h1>
+      <div class="hero-photos" aria-hidden="true">
+        {ways.map((b) => <div class:list={["hero-photo", { on: b.id === first }]} data-photo={b.id}><Photo name={b.photo} alt="" sizes="(min-width: 60rem) 42vw, 100vw" eager={b.id === first} /></div>)}
+      </div>
+    </section>
+
+    <section class="wall front" aria-labelledby="tam">
+      <h2 class="hide" id="tam">Tám chiếc túi</h2>
+      <Tile class="wide" id="so" photo="so-hai-mau" sizes={half} />
+      <Tile id="pho" sizes={quarter} />
+      <Tile id="tiec" sizes={quarter} />
+      <Tile id="hen" sizes={quarter} />
+      <Tile id="quan" sizes={quarter} />
+      <Tile id="cho" sizes={quarter} />
+      <Tile id="ga" sizes={quarter} />
+      <Tile class="wide right" id="truong" sizes={half} />
+      <p class="wall-note">
+        Tám chiếc túi, mỗi chiếc đặt tên theo nơi nó đi cùng bạn.
+        <a href="/tui/">Xem đủ 16 màu</a>
+      </p>
+    </section>
+
+    <section class="promise">
+      <h2>Mua trước, hối hận sau vẫn kịp</h2>
+      <dl>
+        <div><dt>2 đến 4 ngày</dt><dd>túi tới tay bạn, ở tỉnh nào cũng vậy.</dd></div>
+        <div><dt>Mở ra xem</dt><dd>rồi mới trả tiền cho người giao.</dd></div>
+        <div><dt>7 ngày</dt><dd>để đổi màu, đổi kiểu, hoặc trả lại.</dd></div>
+      </dl>
+      <p><a href="/giao-hang-doi-tra/">Giao và đổi trả ra sao</a></p>
+    </section>
+  </main>
+  <script src="../scripts/trang-chu.js"></script>
+</Base>

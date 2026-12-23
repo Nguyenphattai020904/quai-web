@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env*
+# Ảnh gốc Pexels, tải lại được theo mã trong anh/xu-ly.mjs
+anh/goc/

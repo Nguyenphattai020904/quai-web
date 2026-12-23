@@ -1,0 +1,71 @@
+---
+import Photo from "../components/Photo.astro";
+import Base from "../layouts/Base.astro";
+import { BAGS } from "../tui.mjs";
+---
+
+<Base title="Giỏ hàng, Quai" description="Giỏ hàng và đặt thử. Website mẫu, không bán hàng thật.">
+  <main class="cart">
+    <noscript><p>Giỏ hàng cần JavaScript để chạy. Bạn bật lên rồi tải lại trang.</p></noscript>
+
+    <section data-view="empty" hidden>
+      <h1>Giỏ đang trống</h1>
+      <p>Chọn một chiếc rồi quay lại đây đặt thử.</p>
+      <p><a class="solid" href="/tui/">Xem tất cả túi</a></p>
+    </section>
+
+    <section data-view="full" hidden>
+      <h1>Giỏ hàng</h1>
+      <div class="cart-cols">
+        <div>
+          <ul class="lines" data-lines></ul>
+          <p class="sum">Tổng cộng <strong data-total></strong></p>
+          <p class="small">Đã gồm phí giao.</p>
+        </div>
+        <form class="order" data-order novalidate>
+          <h2>Giao tới đâu?</h2>
+          <button class="plain" type="button" data-sample>Điền sẵn thông tin thử</button>
+          <label>Tên người nhận <input name="name" autocomplete="off" aria-describedby="e-name" required /></label>
+          <p class="error" id="e-name"></p>
+          <label>Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="off" aria-describedby="e-phone" required /></label>
+          <p class="error" id="e-phone"></p>
+          <label>Địa chỉ <input name="address" autocomplete="off" aria-describedby="e-address" required /></label>
+          <p class="error" id="e-address"></p>
+          <fieldset>
+            <legend>Trả tiền</legend>
+            <label class="pick"><input type="radio" name="pay" value="cod" checked /> Khi nhận túi</label>
+            <label class="pick"><input type="radio" name="pay" value="ck" /> Chuyển khoản trước</label>
+          </fieldset>
+          <button class="grab" type="submit">Đặt thử</button>
+          <p class="small">Đặt thử thôi: không trừ tiền, không gửi thông tin đi đâu.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="done" data-view="done" hidden>
+      <h1 tabindex="-1">Đã đặt đơn <span data-code></span></h1>
+      <p>Khách của bạn sẽ thấy trang này. Còn bạn, chủ shop, thấy đơn vừa tới ở trang quản lý.</p>
+      <p><a class="solid" href="/quan-tri/" data-to-owner>Xem đơn này ở phía chủ shop</a></p>
+      <p><a href="/tui/">Quay lại cửa hàng</a></p>
+    </section>
+
+    <template data-line>
+      <li class="line">
+        <a class="line-photo" tabindex="-1" aria-hidden="true"></a>
+        <div>
+          <a class="line-name"></a>
+          <p class="line-color"></p>
+          <p class="line-out" hidden>Màu này vừa hết hàng, sẽ không tính vào đơn.</p>
+          <div class="qty">
+            <button type="button" data-less><span aria-hidden="true">−</span></button>
+            <span data-qty></span>
+            <button type="button" data-more><span aria-hidden="true">+</span></button>
+          </div>
+        </div>
+        <p class="line-price"></p>
+      </li>
+    </template>
+    {BAGS.flatMap((b) => b.colors.map((c) => <template data-photo-of={`${b.id}/${c.id}`}><Photo name={c.photos[0]} alt="" sizes="8rem" /></template>))}
+  </main>
+  <script src="../scripts/gio-hang.js"></script>
+</Base>

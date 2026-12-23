@@ -1,0 +1,27 @@
+---
+// Một ô túi: ảnh, tên, giá. Dùng ở trang chủ, trang Tất cả túi và cuối trang chi tiết.
+import { bag, color } from "../tui.mjs";
+import Photo from "./Photo.astro";
+import Price from "./Price.astro";
+
+interface Props {
+  id: string;
+  colorId?: string;
+  photo?: string;
+  sizes: string;
+  eager?: boolean;
+  showColor?: boolean;
+  class?: string;
+}
+
+const { id, colorId, photo, sizes, eager, showColor = false, class: extra } = Astro.props;
+const b = bag(id)!;
+const c = color(id, colorId ?? b.colors[0].id)!;
+---
+
+<a class:list={["tile", extra]} href={`/tui/${id}/${c === b.colors[0] ? "" : `#${c.id}`}`} data-kind={b.kind}>
+  <Photo name={photo ?? c.photos[0]} alt="" sizes={sizes} eager={eager} />
+  <span class="tile-name">{b.name}</span>
+  <span class="tile-type">{showColor ? `${b.type}, ${c.name.toLowerCase()}` : b.type}</span>
+  <span class="tile-price"><Price id={id} /><span class="tile-out" data-out={`${id}/${c.id}`} hidden>Hết hàng</span></span>
+</a>

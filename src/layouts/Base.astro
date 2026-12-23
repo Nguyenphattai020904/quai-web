@@ -1,0 +1,92 @@
+---
+import latinUrl from "../fonts/archivo-latin.woff2?url";
+import vietnameseUrl from "../fonts/archivo-vietnamese.woff2?url";
+import "../styles.css";
+
+interface Props {
+  title: string;
+  description: string;
+  owner?: boolean; // trang dành cho chủ shop
+  class?: string;
+}
+
+const { title, description, owner = false, class: extra } = Astro.props;
+const here = Astro.url.pathname;
+const url = new URL(here, Astro.site);
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#17392b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL("/chia-se.jpg", Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={latinUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={vietnameseUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class:list={[extra, { owner }]}>
+    <aside class="demo" aria-label="Về bản mẫu này">
+      <p>Bản mẫu do <a href="https://nguyenphattai.id.vn/">Nguyễn Phát Tài</a> làm, không bán hàng thật.</p>
+      {owner ? <a class="demo-switch" href="/">Ra cửa hàng</a> : <a class="demo-switch" href="/quan-tri/">Xem phía chủ shop</a>}
+    </aside>
+    <header class="head">
+      <a class="logo" href={owner ? "/quan-tri/" : "/"} aria-current={here === "/" || owner ? "page" : undefined}>
+        <span class="logo-word">Quai</span>
+        {owner && <span class="logo-side">Quản lý</span>}
+      </a>
+      {
+        owner ? (
+          <nav aria-label="Quản lý">
+            <a href="#don">Đơn hàng</a>
+            <a href="#gia">Túi và giá</a>
+          </nav>
+        ) : (
+          <nav aria-label="Chính">
+            <a href="/tui/" aria-current={here === "/tui/" ? "page" : undefined}>Tất cả túi</a>
+            <a class="head-policy" href="/giao-hang-doi-tra/" aria-current={here === "/giao-hang-doi-tra/" ? "page" : undefined}>Giao và đổi trả</a>
+            <a class="cart-link" href="/gio-hang/" aria-current={here === "/gio-hang/" ? "page" : undefined}>
+              <span class="hide">Giỏ hàng, </span>
+              <svg viewBox="0 0 32 34" aria-hidden="true" focusable="false">
+                <path class="cart-handle" d="M10 13V9.500a6 6 0 0 1 12 0V13" />
+                <path class="cart-body" d="M4 12h24l2.500 21h-29z" />
+              </svg>
+              <span class="cart-count" data-count>0</span>
+              <span class="hide"> chiếc</span>
+            </a>
+          </nav>
+        )
+      }
+    </header>
+    <slot />
+    {
+      !owner && (
+        <footer class="foot">
+          <p class="foot-word" aria-hidden="true">Quai</p>
+          <div class="foot-text">
+            <p>
+              Quai là thương hiệu giả định. Tên túi, giá và số đo đều là dữ liệu mẫu. Đơn bạn đặt thử chỉ nằm trong trình duyệt của bạn, không gửi đi đâu.
+            </p>
+            <p>Ảnh: Muneeb Malhotra, Pexels.</p>
+          </div>
+          <ul>
+            <li><a href="/tui/">Tất cả túi</a></li>
+            <li><a href="/giao-hang-doi-tra/">Giao và đổi trả</a></li>
+            <li><a href="/quan-tri/">Xem phía chủ shop</a></li>
+            <li><a href="https://nguyenphattai.id.vn/dich-vu/">Làm website như thế này</a></li>
+          </ul>
+        </footer>
+      )
+    }
+    <script src="../scripts/chung.js"></script>
+  </body>
+</html>

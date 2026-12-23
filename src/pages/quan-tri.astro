@@ -1,0 +1,62 @@
+---
+import Photo from "../components/Photo.astro";
+import Base from "../layouts/Base.astro";
+import { BAGS } from "../tui.mjs";
+---
+
+<Base owner title="Quản lý cửa hàng, Quai" description="Trang quản lý dùng thử của website mẫu Quai.">
+  <main class="desk" data-wait>
+    <noscript><p>Trang quản lý cần JavaScript để chạy. Bạn bật lên rồi tải lại trang.</p></noscript>
+    <h1 class="hide">Quản lý cửa hàng</h1>
+    <dl class="today">
+      <div><dt>Đơn chờ xác nhận</dt><dd data-new>0</dd></div>
+      <div><dt>Tiền hàng 24 giờ qua</dt><dd data-money>0đ</dd></div>
+    </dl>
+
+    <section aria-labelledby="don">
+      <h2 id="don">Đơn hàng</h2>
+      <ol class="orders" data-orders></ol>
+    </section>
+
+    <section aria-labelledby="gia">
+      <h2 id="gia">Túi và giá</h2>
+      <p class="desk-tip">Sửa giá hoặc bỏ dấu còn hàng, rồi ra cửa hàng xem nó đổi theo.</p>
+      <ul class="stock">
+        {
+          BAGS.map((b) => (
+            <li>
+              <Photo name={b.colors[0].photos[0]} alt="" sizes="5rem" />
+              <div>
+                <h3><a href={`/tui/${b.id}/`}>{b.name}</a></h3>
+                <p class="price-edit">
+                  <label for={`p-${b.id}`}>Giá</label>
+                  <input id={`p-${b.id}`} inputmode="numeric" autocomplete="off" data-price-edit={b.id} data-name={b.name} aria-describedby={`s-${b.id}`} /> đ
+                </p>
+                <p class="saved" id={`s-${b.id}`} role="status"></p>
+                <fieldset aria-label={`Màu ${b.name} còn hàng`}>
+                  {b.colors.map((c) => <label class="pick"><input type="checkbox" data-stock={`${b.id}/${c.id}`} checked /> {c.name}</label>)}
+                </fieldset>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="desk-end">
+      <p>Bản mẫu chạy trong trình duyệt của bạn. Website bán hàng thật có máy chủ giữ đơn và đăng nhập riêng cho chủ shop.</p>
+      <button class="plain" type="button" data-reset>Xóa dữ liệu thử, làm lại từ đầu</button>
+    </section>
+
+    <template data-order-row>
+      <li class="job">
+        <p class="job-head"><strong data-f="code"></strong> <span data-f="status"></span> <time data-f="time"></time></p>
+        <ul data-f="items"></ul>
+        <p class="job-total" data-f="total"></p>
+        <p class="job-who" data-f="who"></p>
+        <p class="job-do"><button class="solid" type="button" data-next></button> <button class="plain" type="button" data-cancel>Hủy đơn</button></p>
+      </li>
+    </template>
+  </main>
+  <script src="../scripts/quan-tri.js"></script>
+</Base>

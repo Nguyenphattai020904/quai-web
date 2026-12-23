@@ -1,0 +1,8 @@
+---
+// Giá in sẵn trong trang; nếu người xem đã sửa giá ở trang quản trị thì scripts/chung.js thay lại.
+import { bag, money } from "../tui.mjs";
+
+const { id } = Astro.props;
+---
+
+<span data-price={id}>{money(bag(id)!.price)}</span>
