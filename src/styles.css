@@ -1468,6 +1468,7 @@ legend span {
 @supports (animation-timeline: view()) {
   /* Ảnh có cảnh nền: lùi máy ra dần */
   .tile:not([data-swing]) img {
+    transform-origin: 50% 65%;
     animation: step-back linear both;
     animation-timeline: view();
     animation-range: cover 0% cover 70%;
