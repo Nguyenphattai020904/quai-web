@@ -18,6 +18,14 @@
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Chữ tạm trong lúc chờ Archivo bản hẹp: co lại cho bằng bề ngang,
+   để câu hỏi ở trang chủ không đổi số dòng rồi đẩy ảnh nhảy. */
+@font-face {
+  font-family: "Tam hep";
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Helvetica Neue");
+  size-adjust: 68.8%;
+}
+
 :root {
   --ground: #f4f5f9; /* trùng nền ảnh studio, xem anh/xu-ly.mjs */
   --ink: #12241c;
@@ -291,6 +299,7 @@ button {
 }
 
 .hero h1 {
+  font-family: "Archivo", "Tam hep", sans-serif;
   padding: clamp(2.5rem, 7vw, 6rem) var(--gutter);
   color: var(--leaf);
   font-size: clamp(min(3rem, 12.8vw), 6.6vw, 7.25rem);
