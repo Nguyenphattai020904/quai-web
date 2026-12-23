@@ -68,7 +68,7 @@
   document.addEventListener("click", (e) => {
     if (!running || e.target !== root) return;
     running.skipTransition();
-    requestAnimationFrame(() => document.elementFromPoint(e.clientX, e.clientY)?.click());
+    requestAnimationFrame(() => document.elementFromPoint(e.clientX, e.clientY)?.closest("a, button, label")?.click());
   });
 
   let clicked = null;
