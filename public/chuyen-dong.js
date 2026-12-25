@@ -33,15 +33,24 @@
     dispatchEvent(new Event("motion"));
   });
 
+  /* Người xem đã sửa gì trong trang quản trị thì giấu nội dung tới khi scripts/chung.js vẽ lại xong,
+     để không nháy giá cũ rồi mới ra giá mới. Lỡ script hỏng thì hai giây sau vẫn hiện. */
+  try {
+    if (localStorage.getItem("quai-da-sua")) {
+      root.dataset.cho = "";
+      setTimeout(() => root.removeAttribute("data-cho"), 2000);
+    }
+  } catch {}
+
   /* Chuyển trang: ảnh túi vừa bấm bay thành ảnh lớn ở trang chi tiết, và ngược lại. */
-  const bagOf = (url) => (url ? new URL(url).pathname.match(/^\/tui\/([a-z]+)\/$/)?.[1] : undefined);
+  const bagOf = (url) => !!url && /^\/tui\/[a-z0-9-]+\/$/.test(new URL(url).pathname);
   const seen = (el) => {
     const r = el.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight;
   };
   const tileOf = (url) => {
-    const { pathname, hash } = new URL(url);
-    const same = [...document.querySelectorAll(`.tile[href^="${pathname}"]`)].filter(seen);
+    const { pathname, search, hash } = new URL(url);
+    const same = [...document.querySelectorAll(".tile")].filter((t) => t.pathname === pathname && t.search === search && seen(t));
     return (same.find((t) => t.hash === hash) ?? same[0])?.querySelector("img");
   };
   const mainPhoto = () => {

@@ -1,0 +1,15 @@
+---
+// Trang một chiếc túi. Không có ma thì scripts/chung.js lấy mã từ đường dẫn: /tui/xem/?ma=...
+import Vung from "./Vung.astro";
+
+const { ma } = Astro.props;
+---
+
+<main data-wait={ma ? undefined : ""}>
+  <Vung as="article" ten="tui" ma={ma} class="bag" />
+  <section aria-labelledby="khac">
+    <h2 class="more-title" id="khac">Đi chỗ khác thì mang</h2>
+    <Vung ten="khac" ma={ma} class="wall more" />
+  </section>
+</main>
+<script src="../scripts/tui.js"></script>

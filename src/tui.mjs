@@ -1,10 +1,29 @@
-// Tám chiếc túi của cửa hàng mẫu. Tên, giá, số đo đều là dữ liệu giả định.
-// Ảnh nằm ở src/anh, xử lý bằng anh/xu-ly.mjs.
+// Tám chiếc túi có sẵn của cửa hàng mẫu. Tên, giá, số đo đều là dữ liệu giả định.
+// src/goc.mjs đổi chúng sang dạng của kho. Ảnh nằm ở src/anh, xử lý bằng anh/xu-ly.mjs.
 
 export const KINDS = { "xach-tay": "Xách tay", "deo-cheo": "Đeo chéo", "deo-vai": "Đeo vai" };
 
-/** size: rộng, cao, dày (cm). handle: quai cao thêm bao nhiêu cm. go: cụm từ trong câu hỏi ở trang chủ. */
+/** size: rộng, cao, dày (cm). handle: quai cao thêm bao nhiêu cm. go: cụm từ trong câu hỏi ở trang chủ.
+ * was: giá trước khi giảm. photo: ảnh chính, không có thì lấy ảnh màu đầu. left: số còn trong kho. */
 export const BAGS = [
+  {
+    id: "so",
+    name: "Sở",
+    go: "lên sở",
+    type: "Túi hộp hai quai",
+    kind: "xach-tay",
+    price: 790000,
+    photo: "so-hai-mau",
+    size: [28, 22, 11],
+    handle: 14,
+    text: "Dáng hộp đứng thẳng trên bàn làm việc. Dây rút phía trước vừa giữ miệng túi vừa làm điểm nhấn.",
+    fits: "Sổ A5, máy tính bảng, hộp cơm nhỏ, ví dài",
+    strap: "Hai quai xách, kèm dây đeo chéo tháo được",
+    colors: [
+      { id: "xanh", name: "Xanh rêu", hex: "#416b56", left: 8, photos: ["so-xanh-1", "so-xanh-3", "so-xanh-2", "so-hai-mau"] },
+      { id: "hong", name: "Hồng đất", hex: "#d79e92", left: 5, photos: ["so-hong-1", "so-hong-2", "so-hai-mau"] },
+    ],
+  },
   {
     id: "pho",
     name: "Phố",
@@ -18,8 +37,57 @@ export const BAGS = [
     fits: "Điện thoại, ví, sạc dự phòng, khẩu trang",
     strap: "Dây dài 120 cm, chỉnh được, tháo được",
     colors: [
-      { id: "den", name: "Đen", hex: "#1d1e22", photos: ["pho-den-1", "pho-den-2", "pho-hai-mau"] },
-      { id: "nau", name: "Nâu", hex: "#7b5547", photos: ["pho-nau-1", "pho-nau-2", "pho-hai-mau"] },
+      { id: "den", name: "Đen", hex: "#1d1e22", left: 14, photos: ["pho-den-1", "pho-den-2", "pho-hai-mau"] },
+      { id: "nau", name: "Nâu", hex: "#7b5547", left: 9, photos: ["pho-nau-1", "pho-nau-2", "pho-hai-mau"] },
+    ],
+  },
+  {
+    id: "tiec",
+    name: "Tiệc",
+    go: "dự tiệc",
+    type: "Túi nhún",
+    kind: "deo-cheo",
+    price: 520000,
+    was: 650000,
+    size: [27, 17, 8],
+    handle: 12,
+    text: "Mặt nhún mềm, ôm sát hông khi đứng nói chuyện. Nhỏ vừa đủ để không phải gửi túi.",
+    fits: "Điện thoại, son, thẻ, chìa khóa",
+    strap: "Dây dài 110 cm, chỉnh được",
+    colors: [
+      { id: "do", name: "Đỏ rượu", hex: "#6a1a30", left: 1, photos: ["tiec-do-1"] },
+      { id: "xam", name: "Xám", hex: "#7f7c86", left: 6, photos: ["tiec-xam-1"] },
+    ],
+  },
+  {
+    id: "hen",
+    name: "Hẹn",
+    go: "có hẹn",
+    type: "Túi nắp khóa cài",
+    kind: "xach-tay",
+    price: 620000,
+    size: [24, 18, 10],
+    handle: 9,
+    text: "Một quai cong, một khóa cài, không thêm gì nữa. Mở nắp ra là thấy hết đồ bên trong.",
+    fits: "Điện thoại, ví dài, son, quà nhỏ",
+    strap: "Một quai xách, có khoen gắn dây đeo",
+    colors: [{ id: "be", name: "Be sữa", hex: "#d2c1a8", left: 5, photos: ["hen-be-1"] }],
+  },
+  {
+    id: "quan",
+    name: "Quán",
+    go: "ngồi quán",
+    type: "Túi vải quai đen",
+    kind: "xach-tay",
+    price: 690000,
+    size: [27, 20, 11],
+    handle: 14,
+    text: "Mặt vải dệt nhám, quai tròn nắm êm tay. Đặt xuống ghế bên cạnh thì vẫn đứng.",
+    fits: "Sách, tai nghe, ví, máy tính bảng nhỏ",
+    strap: "Hai quai tròn, kèm dây đeo chéo tháo được",
+    colors: [
+      { id: "be", name: "Vải be", hex: "#c3b8a8", left: 10, photos: ["quan-be-1"] },
+      { id: "than", name: "Vải than", hex: "#4b403c", left: 3, photos: ["quan-than-1"] },
     ],
   },
   {
@@ -35,26 +103,9 @@ export const BAGS = [
     fits: "Laptop 13 inch, bình nước, áo khoác mỏng, bó rau",
     strap: "Hai quai vai cao 24 cm",
     colors: [
-      { id: "be", name: "Be", hex: "#a8926f", photos: ["cho-be-1", "cho-ba-mau"] },
-      { id: "nau", name: "Nâu bò", hex: "#a9512a", photos: ["cho-nau-1", "cho-ba-mau"] },
-      { id: "xam", name: "Xám", hex: "#6a6d72", photos: ["cho-xam-1", "cho-ba-mau"] },
-    ],
-  },
-  {
-    id: "so",
-    name: "Sở",
-    go: "lên sở",
-    type: "Túi hộp hai quai",
-    kind: "xach-tay",
-    price: 790000,
-    size: [28, 22, 11],
-    handle: 14,
-    text: "Dáng hộp đứng thẳng trên bàn làm việc. Dây rút phía trước vừa giữ miệng túi vừa làm điểm nhấn.",
-    fits: "Sổ A5, máy tính bảng, hộp cơm nhỏ, ví dài",
-    strap: "Hai quai xách, kèm dây đeo chéo tháo được",
-    colors: [
-      { id: "xanh", name: "Xanh rêu", hex: "#416b56", photos: ["so-xanh-1", "so-xanh-3", "so-xanh-2", "so-hai-mau"] },
-      { id: "hong", name: "Hồng đất", hex: "#d79e92", photos: ["so-hong-1", "so-hong-2", "so-hai-mau"] },
+      { id: "be", name: "Be", hex: "#a8926f", left: 6, photos: ["cho-be-1", "cho-ba-mau"] },
+      { id: "nau", name: "Nâu bò", hex: "#a9512a", left: 11, photos: ["cho-nau-1", "cho-ba-mau"] },
+      { id: "xam", name: "Xám", hex: "#6a6d72", left: 2, photos: ["cho-xam-1", "cho-ba-mau"] },
     ],
   },
   {
@@ -70,8 +121,8 @@ export const BAGS = [
     fits: "Một bộ đồ, túi mỹ phẩm, sách, sạc",
     strap: "Hai quai xách, kèm dây đeo chéo tháo được",
     colors: [
-      { id: "nau", name: "Nâu khói", hex: "#8d6a64", photos: ["ga-nau-1", "ga-nau-2"] },
-      { id: "do", name: "Đỏ rượu", hex: "#561527", photos: ["ga-do-1"] },
+      { id: "nau", name: "Nâu khói", hex: "#8d6a64", left: 4, photos: ["ga-nau-1", "ga-nau-2"] },
+      { id: "do", name: "Đỏ rượu", hex: "#561527", left: 0, photos: ["ga-do-1"] },
     ],
   },
   {
@@ -87,60 +138,8 @@ export const BAGS = [
     fits: "Vở, máy tính bảng, hộp bút, bình nước nhỏ",
     strap: "Dây dài 125 cm, chỉnh được",
     colors: [
-      { id: "nau", name: "Nâu bò", hex: "#a9512a", photos: ["truong-nau-1"] },
-      { id: "be", name: "Be", hex: "#a8926f", photos: ["truong-be-1"] },
+      { id: "nau", name: "Nâu bò", hex: "#a9512a", left: 7, photos: ["truong-nau-1"] },
+      { id: "be", name: "Be", hex: "#a8926f", left: 2, photos: ["truong-be-1"] },
     ],
-  },
-  {
-    id: "quan",
-    name: "Quán",
-    go: "ngồi quán",
-    type: "Túi vải quai đen",
-    kind: "xach-tay",
-    price: 690000,
-    size: [27, 20, 11],
-    handle: 14,
-    text: "Mặt vải dệt nhám, quai tròn nắm êm tay. Đặt xuống ghế bên cạnh thì vẫn đứng.",
-    fits: "Sách, tai nghe, ví, máy tính bảng nhỏ",
-    strap: "Hai quai tròn, kèm dây đeo chéo tháo được",
-    colors: [
-      { id: "be", name: "Vải be", hex: "#c3b8a8", photos: ["quan-be-1"] },
-      { id: "than", name: "Vải than", hex: "#4b403c", photos: ["quan-than-1"] },
-    ],
-  },
-  {
-    id: "tiec",
-    name: "Tiệc",
-    go: "dự tiệc",
-    type: "Túi nhún",
-    kind: "deo-cheo",
-    price: 520000,
-    size: [27, 17, 8],
-    handle: 12,
-    text: "Mặt nhún mềm, ôm sát hông khi đứng nói chuyện. Nhỏ vừa đủ để không phải gửi túi.",
-    fits: "Điện thoại, son, thẻ, chìa khóa",
-    strap: "Dây dài 110 cm, chỉnh được",
-    colors: [
-      { id: "do", name: "Đỏ rượu", hex: "#6a1a30", photos: ["tiec-do-1"] },
-      { id: "xam", name: "Xám", hex: "#7f7c86", photos: ["tiec-xam-1"] },
-    ],
-  },
-  {
-    id: "hen",
-    name: "Hẹn",
-    go: "có hẹn",
-    type: "Túi nắp khóa cài",
-    kind: "xach-tay",
-    price: 620000,
-    size: [24, 18, 10],
-    handle: 9,
-    text: "Một quai cong, một khóa cài, không thêm gì nữa. Mở nắp ra là thấy hết đồ bên trong.",
-    fits: "Điện thoại, ví dài, son, quà nhỏ",
-    strap: "Một quai xách, có khoen gắn dây đeo",
-    colors: [{ id: "be", name: "Be sữa", hex: "#d2c1a8", photos: ["hen-be-1"] }],
   },
 ];
-
-export const bag = (id) => BAGS.find((b) => b.id === id);
-export const color = (id, colorId) => bag(id)?.colors.find((c) => c.id === colorId);
-export const money = (n) => `${n.toLocaleString("vi-VN")}đ`;

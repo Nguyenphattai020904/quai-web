@@ -1,24 +1,16 @@
 ---
-import Tile from "../../components/Tile.astro";
+import Vung from "../../components/Vung.astro";
 import Base from "../../layouts/Base.astro";
-import { BAGS, KINDS } from "../../tui.mjs";
-
-const all = BAGS.flatMap((b) => b.colors.map((c) => ({ id: b.id, kind: b.kind, colorId: c.id })));
 ---
 
 <Base title="Tất cả túi, Quai" description="Tám kiểu túi, mười sáu màu. Website mẫu, không bán hàng thật.">
   <main>
     <div class="list-head">
       <h1>Tất cả túi</h1>
-      <div class="filter" role="group" aria-label="Lọc theo kiểu" data-wait>
-        <button type="button" data-filter="" aria-pressed="true">Tất cả <span>{all.length}</span></button>
-        {Object.entries(KINDS).map(([k, name]) => <button type="button" data-filter={k} aria-pressed="false">{name} <span>{all.filter((x) => x.kind === k).length}</span></button>)}
-      </div>
+      <Vung ten="loc" class="filter" role="group" aria-label="Lọc theo nhóm" data-wait />
       <p class="hide" role="status" data-found></p>
     </div>
-    <div class="wall list">
-      {all.map((x, i) => <Tile id={x.id} colorId={x.colorId} showColor sizes="(min-width: 60rem) 25vw, 50vw" eager={i < 2} />)}
-    </div>
+    <Vung ten="tat-ca" class="wall list" />
   </main>
   <script src="../../scripts/loc.js"></script>
 </Base>

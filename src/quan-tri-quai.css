@@ -1,0 +1,119 @@
+/* Màu và chữ của Quai cho bộ quản trị dùng chung. Chỉ đặt lại biến và vẽ trang đăng nhập. */
+:root {
+  --qt-nen: #f4f5f9;
+  --qt-chu: #12241c;
+  --qt-phu: #4c5d55;
+  --qt-vien: #c6cdd0;
+  --qt-vien-o: #76857d;
+  --qt-chinh: #17392b;
+  --qt-ben: #17392b;
+  --qt-ben-phu: #9dbfab;
+  --qt-ben-chon: #28533f;
+  --qt-ben-vach: #9dbfab;
+  --qt-tot: #2a7d55;
+  --qt-cho: #9a5b00;
+  --qt-xau: #8f1d2c;
+  --qt-mo: #76857d;
+  --qt-bo: 0.3rem;
+  --qt-font: "Archivo", system-ui, sans-serif;
+  --qt-dam: 650;
+}
+
+.qt.qt :is(h1, h2),
+.qt-dialog.qt-dialog h2 {
+  font-stretch: 78%;
+  letter-spacing: -0.005em;
+}
+
+.qt.qt h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.35rem);
+  line-height: 1.1;
+}
+
+.qt.qt :is(.qt-box > h2, .qt-box-head h2) {
+  font-size: 1.3rem;
+}
+
+.qt-notice {
+  background: #d8e5db;
+}
+
+/* Chữ Quai có quai túi cong lên từ hai chữ "ua", như ngoài cửa hàng */
+.quai-chu {
+  position: relative;
+  padding-top: 0.34em;
+  color: var(--qt-ben-chu);
+  font-size: 1.9rem;
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.quai-chu::before {
+  content: "";
+  position: absolute;
+  top: 0.08em;
+  left: 0.7em;
+  width: 0.76em;
+  height: 0.55em;
+  border: 0.11em solid;
+  border-bottom: 0;
+  border-radius: 1em 1em 0 0;
+}
+
+.qt-door-mark .quai-chu {
+  color: var(--qt-chinh);
+  font-size: 2.5rem;
+}
+
+.qt-door {
+  background: var(--qt-nen);
+}
+
+/* Ảnh nằm trong khung vòm, quanh khung là chiếc quai */
+.qt-door-art {
+  display: grid;
+  place-items: end center;
+}
+
+.quai-vom {
+  width: 100%;
+  height: 100%;
+}
+
+.quai-vom img {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.can-js {
+  padding: 2rem;
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+@media (min-width: 60rem) {
+  .quai-vom {
+    position: relative;
+    width: min(62%, 32rem);
+    height: min(80%, 44rem);
+    border-radius: 50vw 50vw 0 0;
+    box-shadow:
+      0 0 0 1.6rem var(--qt-ben),
+      0 0 0 3.1rem var(--qt-ben-phu);
+  }
+
+  .quai-vom img {
+    height: 100%;
+    border-radius: inherit;
+  }
+}
+
+/* Mức chuyển động Tắt chọn ngoài cửa hàng thì vào đây cũng tắt */
+[data-motion="off"] :is(.qt, .qt-dialog, .qt-menu, .qt-toasts) :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}

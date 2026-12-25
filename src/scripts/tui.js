@@ -1,41 +1,45 @@
 // Trang chi tiết: đổi màu thì đổi bộ ảnh, thêm vào giỏ.
-import { add, isOut, watch } from "../kho.mjs";
+import { them } from "../gio.mjs";
+import { store } from "../kho.mjs";
+import { tieuDe } from "../ve.mjs";
+import "./chung.js";
 
-const id = document.querySelector("[data-bag]").dataset.bag;
-const form = document.querySelector("[data-buy]");
-const button = form.querySelector("button");
-const text = form.querySelector("[data-buy-text]");
-const added = form.querySelector("[data-added]");
+const bag = document.querySelector(".bag");
+const ma = bag.dataset.ma ?? new URLSearchParams(location.search).get("ma") ?? "";
+const form = () => bag.querySelector("[data-buy]"); // chủ shop sửa ở tab khác thì phần này được vẽ lại
 const moving = () => document.documentElement.dataset.motion !== "off";
-const picked = () => form.elements.color.value ?? form.querySelector("input:checked").value;
+let picked = location.hash.slice(1); // màu đang chọn
 
-const paint = () => {
-  const c = form.querySelector("input:checked");
-  form.querySelector("[data-color-name]").textContent = c.dataset.name;
-  for (const s of document.querySelectorAll("[data-shots]")) s.hidden = s.dataset.shots !== c.value;
-  const out = isOut(id, c.value);
-  button.disabled = out;
-  text.textContent = out ? "Màu này đang hết" : "Thêm vào giỏ";
+const dat = (cho, t) => {
+  const el = form().querySelector(cho);
+  if (el.textContent !== t) el.textContent = t;
 };
 
-const fromAddress = () => {
-  const input = [...form.querySelectorAll("input")].find((i) => i.value === location.hash.slice(1));
-  if (input) input.checked = true;
-  paint();
+const paint = () => {
+  document.title = tieuDe(store.get("san_pham", ma));
+  if (!form()) return;
+  const inputs = [...form().querySelectorAll("input")];
+  const c = inputs.find((i) => i.value === picked) ?? inputs.find((i) => i.defaultChecked);
+  if (!c) return;
+  c.checked = true;
+  dat("[data-color-name]", c.dataset.name);
+  dat("[data-left-text]", c.dataset.left);
+  for (const s of bag.querySelectorAll("[data-shots]")) s.hidden = s.dataset.shots !== c.value;
+  const out = !!form().querySelector("input:checked + .out");
+  form().querySelector("button").disabled = out;
+  dat("[data-buy-text]", out ? "Màu này đang hết" : "Thêm vào giỏ");
 };
 
 // Ảnh túi bay theo đường cong vào giỏ. Lấy ảnh lớn nếu đang thấy, không thì ảnh nhỏ cạnh nút.
 const fly = () => {
   const cart = document.querySelector(".cart-link svg").getBoundingClientRect();
-  const big = document.querySelector("[data-shots]:not([hidden]) img");
+  const big = document.querySelector("[data-shots]:not([hidden]) li > *");
   const box = big.getBoundingClientRect();
-  const photo = box.bottom > 160 && box.top < innerHeight * 0.6 ? big : form.querySelector("input:checked + .color-photo img");
+  const photo = box.bottom > 160 && box.top < innerHeight * 0.6 ? big : form().querySelector("input:checked + .color-photo > *");
   const from = photo.getBoundingClientRect();
-  const copy = photo.cloneNode();
-  copy.className = "flying";
-  copy.alt = "";
-  copy.loading = "eager";
-  copy.decoding = "sync";
+  const copy = photo.cloneNode(true);
+  copy.setAttribute("class", "flying");
+  if (copy.tagName === "IMG") Object.assign(copy, { alt: "", loading: "eager", decoding: "sync" });
   Object.assign(copy.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
   document.body.append(copy);
   const dx = cart.left + cart.width / 2 - from.left - from.width / 2;
@@ -53,21 +57,22 @@ const fly = () => {
   copy.animate(steps, { duration: 800, easing: "cubic-bezier(0.4, 0, 0.5, 1)" }).finished.finally(() => copy.remove());
 };
 
-form.addEventListener("change", () => {
-  added.replaceChildren();
+bag.addEventListener("change", () => {
+  picked = form().querySelector("input:checked").value;
+  form().querySelector("[data-added]").replaceChildren();
   paint();
-  for (const s of document.querySelectorAll("[data-shots]")) s.classList.add("changed");
-  history.replaceState(null, "", `#${picked()}`);
+  for (const s of bag.querySelectorAll("[data-shots]")) s.classList.add("changed");
+  history.replaceState(null, "", `#${picked}`);
 });
 
-form.addEventListener("submit", (e) => {
+bag.addEventListener("submit", (e) => {
   e.preventDefault();
-  if (moving()) fly();
-  add(id, picked());
+  const ok = them(ma, form().querySelector("input:checked").value);
+  if (ok && moving()) fly();
   const link = Object.assign(document.createElement("a"), { href: "/gio-hang/", textContent: "Xem giỏ và đặt hàng" });
-  added.replaceChildren("Đã cho vào giỏ. ", link);
+  form().querySelector("[data-added]").replaceChildren(ok ? "Đã cho vào giỏ. " : "Trong giỏ đã có hết số còn lại của màu này. ", link);
 });
 
-addEventListener("hashchange", fromAddress);
-fromAddress();
-watch(paint);
+addEventListener("hashchange", () => ((picked = location.hash.slice(1)), paint()));
+addEventListener("quai-ve", paint);
+paint();

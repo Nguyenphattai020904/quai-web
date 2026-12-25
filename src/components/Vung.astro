@@ -1,0 +1,9 @@
+---
+// Một vùng vẽ từ kho dữ liệu, xem src/ve.mjs. ma: mã túi, chỉ trang chi tiết cần.
+import { GOC } from "../goc.mjs";
+import { VUNG } from "../ve.mjs";
+
+const { as: Tag = "div", ten, ma, ...rest } = Astro.props;
+---
+
+<Tag {...rest} data-vung={ten} data-ma={ma} set:html={VUNG[ten](GOC, ma ?? "").join("")} />

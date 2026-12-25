@@ -1,18 +1,12 @@
 // Túi treo trên quai: cuộn trang hay lướt chuột qua thì đung đưa, để yên thì lặng dần.
 // Mỗi chiếc là một con lắc, chỉ tính khi đang động và đang trong màn hình.
+import "./chung.js";
 import { draw } from "./hien.js";
 
 const POWER = { full: 1, some: 0.45, off: 0 };
 const power = () => POWER[document.documentElement.dataset.motion] ?? 0;
 const MAX = 6; // độ
-const hung = [...document.querySelectorAll("[data-swing]")].map((el, i) => ({
-  el,
-  photo: el.querySelector("img") ?? el,
-  weight: 0.75 + ((i * 7) % 5) / 8, // mỗi chiếc nặng nhẹ khác nhau để không đung đưa đều tăm tắp
-  angle: 0,
-  speed: 0,
-  near: false,
-}));
+let hung = [];
 let frame = 0;
 let last = 0;
 
@@ -61,9 +55,24 @@ addEventListener(
   },
   { passive: true },
 );
-for (const h of hung) {
-  sight.observe(h.el);
-  h.el.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && push(h, e.movementX < 0 ? 22 : -22));
-}
+const treo = () => {
+  hung = [...document.querySelectorAll("[data-swing]")].map((el, i) => {
+    const cu = hung.find((h) => h.el === el);
+    if (cu) return cu;
+    const h = {
+      el,
+      photo: el.querySelector("img") ?? el,
+      weight: 0.75 + ((i * 7) % 5) / 8, // mỗi chiếc nặng nhẹ khác nhau để không đung đưa đều tăm tắp
+      angle: 0,
+      speed: 0,
+      near: false,
+    };
+    sight.observe(el);
+    el.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && push(h, e.movementX < 0 ? 22 : -22));
+    return h;
+  });
+};
+treo();
+addEventListener("quai-ve", treo);
 
 draw();

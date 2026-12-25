@@ -1,71 +1,14 @@
 ---
-import Photo from "../../components/Photo.astro";
-import Price from "../../components/Price.astro";
-import Scale from "../../components/Scale.astro";
-import Tile from "../../components/Tile.astro";
+import Tui from "../../components/Tui.astro";
+import { GOC } from "../../goc.mjs";
 import Base from "../../layouts/Base.astro";
-import { BAGS } from "../../tui.mjs";
+import { tieuDe } from "../../ve.mjs";
 
-export const getStaticPaths = () => BAGS.map((bag, i) => ({ params: { id: bag.id }, props: { bag, more: [1, 3, 5, 6].map((k) => BAGS[(i + k) % BAGS.length]) } }));
+export const getStaticPaths = () => GOC.san_pham.map((s) => ({ params: { id: s.id }, props: { s } }));
 
-const { bag, more } = Astro.props;
+const { s } = Astro.props;
 ---
 
-<Base title={`Túi ${bag.name}, ${bag.type.toLowerCase()}, Quai`} description={`${bag.text} Website mẫu, không bán hàng thật.`}>
-  <main>
-    <article class="bag" data-bag={bag.id}>
-      <div class="bag-photos">
-        {
-          bag.colors.map((c, i) => (
-            <ul class:list={["shots", { single: c.photos.length === 1 }]} data-shots={c.id} hidden={i > 0} tabindex={c.photos.length > 1 ? 0 : undefined} aria-label={`Ảnh màu ${c.name.toLowerCase()}`}>
-              {c.photos.map((p, k) => (
-                <li>
-                  <Photo name={p} alt={`Túi ${bag.name} màu ${c.name.toLowerCase()}, ảnh ${k + 1}`} sizes="(min-width: 60rem) 58vw, 100vw" eager={i === 0 && k === 0} />
-                </li>
-              ))}
-            </ul>
-          ))
-        }
-      </div>
-
-      <div class="bag-info">
-        <h1>{bag.name}</h1>
-        <p class="bag-type">{bag.type}</p>
-        <p class="bag-price"><Price id={bag.id} /></p>
-        <form class="buy" data-buy>
-          <fieldset>
-            <legend>Màu <span data-color-name>{bag.colors[0].name}</span></legend>
-            <div class="colors">
-              {
-                bag.colors.map((c, i) => (
-                  <label>
-                    <input type="radio" name="color" value={c.id} data-name={c.name} checked={i === 0} />
-                    <span class="color-photo"><Photo name={c.photos[0]} alt="" sizes="6rem" /></span>
-                    <span class="hide">{c.name}</span>
-                  </label>
-                ))
-              }
-            </div>
-          </fieldset>
-          <button class="grab" type="submit"><span data-buy-text>Thêm vào giỏ</span></button>
-          <p class="added" role="status" data-added></p>
-        </form>
-        <p class="bag-text">{bag.text}</p>
-        <dl class="facts">
-          <div><dt>Đựng vừa</dt><dd>{bag.fits}</dd></div>
-          <div><dt>Quai và dây</dt><dd>{bag.strap}</dd></div>
-          <div><dt>Giao hàng</dt><dd>2 đến 4 ngày, đổi trong 7 ngày</dd></div>
-        </dl>
-        <Scale size={bag.size} handle={bag.handle} name={bag.name} />
-      </div>
-    </article>
-
-    <section aria-labelledby="khac">
-      <h2 class="more-title" id="khac">Đi chỗ khác thì mang</h2>
-      <div class="wall more">
-        {more.map((b) => <Tile id={b.id} sizes="(min-width: 60rem) 25vw, 50vw" />)}
-      </div>
-    </section>
-  </main>
-  <script src="../../scripts/tui.js"></script>
+<Base title={tieuDe(s)} description={`${s.mo_ta} Website mẫu, không bán hàng thật.`}>
+  <Tui ma={s.id} />
 </Base>
