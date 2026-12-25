@@ -34,8 +34,12 @@ export function khoMang({ base, readonly = [] }) {
     const at = list.findIndex((x) => x.id === r.id);
     at < 0 ? list.unshift(r) : (list[at] = r);
   };
-  /** Nhật ký do máy chủ ghi, nên lấy lại sau mỗi lần sửa; lỗi thì thôi, lần sau có. */
-  const fetchLog = () => call("GET", "tat-ca").then((d) => ((data = d), tell()), () => {});
+  /** Nhật ký do máy chủ ghi, nên lấy lại sau mỗi lần sửa; lỗi thì thôi, lần sau có. Câu trả lời tới trễ thì bỏ, kẻo bản cũ đè bản mới. */
+  let turn = 0;
+  const fetchLog = () => {
+    const mine = ++turn;
+    return call("GET", "tat-ca").then((d) => mine === turn && ((data = d), tell()), () => {});
+  };
 
   const store = {
     kind: "mang",
@@ -56,6 +60,7 @@ export function khoMang({ base, readonly = [] }) {
     },
     async logout() {
       await call("POST", "ra", {});
+      turn++;
       who = null;
       data = {};
     },
@@ -67,6 +72,7 @@ export function khoMang({ base, readonly = [] }) {
       const body = Object.fromEntries(Object.entries(record).filter(([k, v]) => !["id", "tao_luc", "sua_luc", ...readonly].includes(k) && (!before || !same(v, before[k]))));
       if (before && !Object.keys(body).length) return before;
       const { ban_ghi } = before ? await call("PUT", `${res}/${before.id}`, { ...body, sua_luc: before.sua_luc }) : await call("POST", res, body);
+      turn++;
       swap(res, ban_ghi);
       tell();
       fetchLog();
@@ -74,6 +80,7 @@ export function khoMang({ base, readonly = [] }) {
     },
     async remove(res, ids) {
       await call("DELETE", res, { ids });
+      turn++;
       data[res] = store.all(res).filter((r) => !ids.includes(r.id));
       tell();
       fetchLog();
@@ -81,6 +88,7 @@ export function khoMang({ base, readonly = [] }) {
     },
     async upload({ blob, rong, cao, ten }) {
       const { ban_ghi } = await call("POST", `anh?${new URLSearchParams({ ten, mo_ta: "", rong, cao })}`, blob, true);
+      turn++;
       swap("anh", ban_ghi);
       tell();
       return ban_ghi;

@@ -466,7 +466,7 @@ export function shop({ brand, store, door, site, reset, notice, alertsMore }) {
       n("chuan_bi") && { text: `${n("chuan_bi")} đơn cần gói`, sub: "Gói xong thì đưa cho bên giao", icon: "box", tone: "cho", path: "don?tab=chuan_bi" },
       ck && { text: `${ck} đơn chuyển khoản chưa thấy tiền`, sub: "Xem ngân hàng rồi bấm Đã thu tiền", icon: "money", tone: "cho", path: "don?tien=chua" },
       het.length && { text: `${het.length} màu${site.coCo ? ", cỡ" : ""} sắp hết`, sub: het.slice(0, 2).map((x) => `${x.s.ten} ${x.ten.toLowerCase()} còn ${x.ton}`).join("; "), icon: "warn", tone: "cho", path: "san_pham?ban=sap" },
-      ...ma.map((m) => ({ text: `Mã ${m.id} sắp hết hạn`, sub: `Hết hạn ${dueText(m.het_han)}`, icon: "tag", path: `ma_giam/${m.id}` })),
+      ...ma.map((m) => ({ text: `Mã ${m.id} sắp hết hạn`, sub: m.het_han <= addDays(dayKey(), 1) ? `Hết hạn ${dueText(m.het_han)}` : `${dueText(m.het_han).replace("còn", "Còn")} là hết hạn`, icon: "tag", path: `ma_giam/${m.id}` })),
       ...(alertsMore?.(ui) ?? []),
     ].filter(Boolean);
   };
@@ -515,7 +515,7 @@ export function shop({ brand, store, door, site, reset, notice, alertsMore }) {
           "dl",
           { class: "qt-stats qt-span-3" },
           tienDuoc && stat("Doanh thu", money(t1), delta(t1, t0, money), gom(dt1, nho)),
-          stat("Đơn hàng", num(nay.length), delta(nay.length, truoc.length), gom(theoNgay(nay, 0, () => 1), nho)),
+          stat("Đơn hàng", num(nay.length), delta(nay.length, truoc.length, (n) => `${num(n)} đơn`), gom(theoNgay(nay, 0, () => 1), nho)),
           tienDuoc && stat("Trung bình một đơn", money(tb(t1, nay)), delta(tb(t1, nay), tb(t0, truoc), money)),
           stat("Khách mua lại", `${lai(nay)}%`, h("dd", { class: "qt-delta" }, `${num(new Set(nay.map((d) => d.sdt)).size)} khách đặt trong kỳ`)),
           !tienDuoc && stat("Đang chờ xử lý", num(all("don").filter((d) => ["moi", "chuan_bi"].includes(d.trang_thai)).length), h("dd", { class: "qt-delta" }, "Chờ xác nhận và chờ gói")),
@@ -525,7 +525,7 @@ export function shop({ brand, store, door, site, reset, notice, alertsMore }) {
           : block(ky > 45 ? "Đơn theo tuần" : "Đơn theo ngày", null, line({ name: "Số đơn", height: 290, points: theoTuan(theoNgay(nay, 0, () => 1)) }), 2),
         block("Cần làm", null, viecs.length ? h("ul", { class: "qt-todo" }, viecs.map((v) => h("li", {}, h("a", { href: `#/${v.path}`, "data-tone": v.tone }, icon(v.icon), two(v.text, v.sub), icon("right", 16))))) : h("p", { class: "qt-quiet" }, "Hết việc rồi. Có đơn mới thì hiện ở đây.")),
         block("Đơn mới nhất", ["Xem mọi đơn", "don"], bangDon([...all("don")].sort((a, b) => b.tao_luc.localeCompare(a.tao_luc)).slice(0, 6), "Chưa có đơn nào."), 2),
-        block("Bán chạy", ["Mọi sản phẩm", "san_pham"], bars(ban.map(({ s, n }) => ({ name: s.ten, value: n, img: anhCua(s), href: `#/san_pham/${s.id}`, note: `Còn ${tongTon(s)}` })), { fmt: (n) => `${n} chiếc`, empty: "Chưa bán được món nào trong kỳ này." })),
+        block("Bán chạy", ["Mọi sản phẩm", "san_pham"], bars(ban.map(({ s, n }) => ({ name: s.ten, value: n, img: anhCua(s), href: `#/san_pham/${s.id}`, note: `Còn ${tongTon(s)}` })), { fmt: (n) => `${n} ${site.donVi ?? "chiếc"}`, empty: "Chưa bán được món nào trong kỳ này." })),
         block("Đơn đang ở đâu", null, split(TT.map((x) => ({ ...x, value: all("don").filter((d) => d.trang_thai === x.id && dayKey(d.tao_luc) >= addDays(dayKey(), -ky + 1)).length, href: `#/don?tab=${x.id}` })), level)),
         block("Khách đặt từ đâu", null, bars(NGUON.map((x) => ({ name: x.name, value: nay.filter((d) => d.nguon === x.id).length, href: `#/don?nguon=${x.id}` })).sort((a, b) => b.value - a.value), { fmt: (n) => `${n} đơn` })),
         ui.can("xem", "nhat_ky") ? block("Vừa có gì", ["Xem nhật ký", "nhat_ky"], h("ol", { class: "qt-log" }, all("nhat_ky").slice(0, 4).map((n) => logLine(ui, n)))) : "",

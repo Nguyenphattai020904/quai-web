@@ -803,7 +803,7 @@ body {
   height: 2.75rem;
   border-radius: calc(var(--qt-bo) / 2);
   background: var(--qt-nen);
-  object-fit: cover;
+  object-fit: var(--qt-anh, cover);
 }
 
 .qt-row b,
@@ -962,6 +962,7 @@ body {
 
 .qt-f {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-column: 1 / -1;
   align-content: start;
   gap: 0.35rem;
@@ -980,6 +981,7 @@ body {
 .qt-f > :is(input, select, textarea),
 .qt-long textarea {
   width: 100%;
+  min-width: 0;
 }
 
 .qt-help {
@@ -1130,6 +1132,7 @@ body {
 .qt-lines,
 .qt-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   justify-items: start;
 }
@@ -1220,7 +1223,7 @@ body {
 .qt-photos img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--qt-anh, cover);
 }
 
 .qt-photos b {
@@ -1447,7 +1450,7 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--qt-anh, cover);
 }
 
 .qt-cell-image .qt-icon {
@@ -1568,6 +1571,7 @@ body {
 }
 
 .qt-stats > * {
+  align-content: start;
   grid-template-rows: 1.9rem auto auto;
 }
 
@@ -2262,8 +2266,17 @@ body {
     cursor: pointer;
   }
 
-  .qt-find :is(span, kbd) {
+  .qt-find kbd {
     display: none;
+  }
+
+  /* chỉ còn hình, nhưng máy đọc màn hình vẫn cần tên nút */
+  .qt-find span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .qt-crumbs > :not(:last-child) {
@@ -2273,7 +2286,11 @@ body {
 
 @media (max-width: 45rem) {
   .qt-add span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .qt-add {
@@ -2453,6 +2470,12 @@ body {
   .qt *::after {
     transition: none !important;
   }
+}
+
+/* Web có nút chỉnh mức chuyển động thì mức Tắt cũng tắt ở đây */
+[data-motion="off"] :is(.qt, .qt-dialog, .qt-menu, .qt-toasts) :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* ---------- In ---------- */

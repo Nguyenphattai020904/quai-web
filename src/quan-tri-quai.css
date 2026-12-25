@@ -111,9 +111,3 @@
     border-radius: inherit;
   }
 }
-
-/* Mức chuyển động Tắt chọn ngoài cửa hàng thì vào đây cũng tắt */
-[data-motion="off"] :is(.qt, .qt-dialog, .qt-menu, .qt-toasts) :is(*, *::before, *::after) {
-  animation: none !important;
-  transition: none !important;
-}

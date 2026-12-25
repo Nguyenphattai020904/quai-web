@@ -87,7 +87,7 @@ export function line({ points, name, beforeName, fmt = num, axis = num, height =
       const { y, node } = axes(w, H, top, axis, left, bottom);
       const x = (i) => left + 6 + (points.length < 2 ? 0 : (i / (points.length - 1)) * (w - left - 14));
       const path = (key) => points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p[key]).toFixed(1)}`).join("");
-      const keep = spread(points.length, w - left, 52);
+      const keep = spread(points.length, w - left, 64);
       const rule = svg("line", { y1: 6, y2: H - bottom, class: "qt-rule", visibility: "hidden" });
       const dot = svg("circle", { r: 4.5, class: "qt-mark", visibility: "hidden" });
       const last = points.length - 1;

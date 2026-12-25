@@ -136,7 +136,7 @@ function desk(root, ui) {
   const drawMenu = () => {
     const at = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
     side.replaceChildren(
-      h("a", { class: "qt-mark", href: "#/", "aria-label": `${brand.name} Quản trị` }, brand.mark(), h("span", {}, "Quản trị")),
+      h("a", { class: "qt-mark", href: "#/", "aria-label": `${brand.name} Quản trị` }, brand.mark(), " ", h("span", {}, "Quản trị")),
       h(
         "nav",
         { "aria-label": "Quản trị" },
@@ -210,7 +210,7 @@ function desk(root, ui) {
       "div",
       { class: "qt-body" },
       h("header", { class: "qt-top" }, burger, crumbs, h("button", { type: "button", class: "qt-find", onclick: () => find(ui) }, icon("search", 18), h("span", {}, "Tìm mọi thứ"), h("kbd", {}, "Ctrl K")), add, bell, face),
-      cfg.notice && h("p", { class: "qt-notice" }, cfg.notice),
+      cfg.notice && h("aside", { class: "qt-notice", "aria-label": "Về bản mẫu này" }, cfg.notice),
       main,
     ),
   );
@@ -246,16 +246,21 @@ function desk(root, ui) {
   };
   const lost = (text, back) => ({ title: "Không thấy", node: h("div", { class: "qt-empty" }, icon("search", 32), h("h1", { tabindex: "-1" }, text), h("a", { class: "qt-btn", href: `#/${back ?? ""}` }, back ? "Về danh sách" : "Về tổng quan")) });
 
+  let asking = false;
   addEventListener(
     "hashchange",
     async () => {
-      if (location.hash === last) return;
+      if (location.hash === last || asking) return;
       if (ui.dirty) {
         const want = location.hash;
         history.replaceState(null, "", last ?? "#/");
-        if (!(await ask({ title: "Chưa lưu", text: "Bạn đang sửa dở. Rời trang này thì phần chưa lưu sẽ mất.", ok: "Bỏ phần đang sửa", cancel: "Ở lại", danger: true }))) return;
+        const here = location.hash;
+        asking = true;
+        const leave = await ask({ title: "Chưa lưu", text: "Bạn đang sửa dở. Rời trang này thì phần chưa lưu sẽ mất.", ok: "Bỏ phần đang sửa", cancel: "Ở lại", danger: true });
+        asking = false;
+        if (!leave) return location.hash !== here && history.replaceState(null, "", here);
         ui.dirty = false;
-        history.replaceState(null, "", want);
+        if (location.hash === here) history.replaceState(null, "", want); // đã bấm sang trang khác nữa thì theo trang đó
       }
       last = location.hash;
       show();
@@ -374,7 +379,7 @@ export function logLine(ui, n, full = false) {
   const r = res && ui.store.get(n.bang, n.doi_tuong);
   const plain = ["vao", "sai_mat_khau", "doi_mat_khau"].includes(n.viec);
   const name = r ? ui.nameOf(n.bang, r) : n.ten;
-  const labels = (n.ghi ?? "").split(",").filter(Boolean).map((id) => res?.names?.[id] ?? res?.fieldName?.(id)).filter(Boolean);
+  const labels = (n.ghi ?? "").split(",").map((s) => s.trim()).filter(Boolean).map((id) => res?.names?.[id] ?? res?.fieldName?.(id)).filter(Boolean);
   return h(
     "li",
     {},

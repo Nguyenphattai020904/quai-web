@@ -52,10 +52,10 @@ const noiDung = [
 start(
   document.getElementById("quan-tri"),
   shop({
-    brand: { name: "Quai", site: "/", siteName: "Xem cửa hàng", mark: () => h("span", { class: "quai-chu" }, "Quai ") }, // dấu cách để máy đọc màn hình không dính vào chữ đứng sau
+    brand: { name: "Quai", site: "/", siteName: "Xem cửa hàng", mark: () => h("span", { class: "quai-chu" }, "Quai") },
     store,
     reset: store.reset,
-    notice: h("span", { role: "complementary", "aria-label": "Về bản mẫu này" }, "Bản mẫu để bạn thử tay: thêm, sửa, xóa thoải mái. Dữ liệu chỉ nằm trong trình duyệt này."),
+    notice: "Bản mẫu để bạn thử tay: thêm, sửa, xóa thoải mái. Dữ liệu chỉ nằm trong trình duyệt này.",
     door: {
       title: "Đăng nhập",
       text: "Trang quản trị của cửa hàng túi Quai.",

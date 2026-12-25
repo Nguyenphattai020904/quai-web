@@ -91,7 +91,12 @@ export function formView(ui, id, before) {
       else ui.redraw();
     } catch (e) {
       if (e.ma === 409 && e.ban_ghi) {
-        if (await ask({ title: "Mục này vừa được sửa ở nơi khác", text: "Có thể bạn đang mở trang ở máy khác. Lưu đè thì mất phần vừa sửa bên kia.", ok: "Lưu đè", cancel: "Xem bản mới", danger: true })) return (saving = false), save(text, e.ban_ghi);
+        if (await ask({ title: "Mục này vừa được sửa ở nơi khác", text: "Có thể bạn đang mở trang ở máy khác. Lưu tiếp thì ô nào cả hai nơi cùng sửa sẽ lấy theo bên này, các ô khác giữ nguyên.", ok: "Lưu tiếp", cancel: "Xem bản mới", danger: true })) {
+          // ô mình không đụng tới thì lấy theo bản mới, kẻo ghi đè phần vừa sửa ở nơi kia
+          for (const [k, v] of Object.entries(e.ban_ghi)) if (same(d[k], start[k])) d[k] = clone(v);
+          saving = false;
+          return save(text, e.ban_ghi);
+        }
         ui.dirty = false;
         await store.refresh?.();
         return ui.redraw();
@@ -356,11 +361,11 @@ function cell(c, row, i, { off, ctx, again }) {
   }
   if (c.type === "color") return h("input", { type: "color", value: row[c.id] || "#888888", "aria-label": name, disabled: off, oninput: (e) => put(e.target.value) });
   if (c.type === "image") {
-    // ô nhỏ trong bảng: bấm để chọn hoặc đổi, giữ danh sách một ảnh
+    // ô nhỏ trong bảng: bấm để chọn hoặc đổi tấm đầu trong danh sách ảnh
     const src = row[c.id]?.[0];
     return h("button", { type: "button", class: "qt-cell-image", disabled: off, "aria-label": `${name}, ${src ? "đổi ảnh" : "chọn ảnh"}`, onclick: async () => {
       const got = await pickImages(ctx.ui, false);
-      if (got) (put([got[0].duong_dan]), again());
+      if (got) (put([got[0].duong_dan, ...(row[c.id] ?? []).slice(1).filter((v) => v !== got[0].duong_dan)]), again()); // chỉ thay tấm đầu, các góc chụp khác giữ lại
     } }, src ? h("img", { src: ctx.ui.cfg.imageUrl?.(src, ctx.ui) ?? src, alt: "" }) : icon("plus", 16));
   }
   const isMoney = c.type === "money";

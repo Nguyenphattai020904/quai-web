@@ -7,7 +7,7 @@ const TEN = ["Hạnh", "Thảo", "Linh", "Mai", "Quân", "Tuấn", "Phúc", "Tr�
 const CHO = ["Phường An Hội, Bến Tre", "Quận 3, TP. Hồ Chí Minh", "Bình Thạnh, TP. Hồ Chí Minh", "Ninh Kiều, Cần Thơ", "Hải Châu, Đà Nẵng", "Cầu Giấy, Hà Nội", "Mỹ Tho, Tiền Giang", "Biên Hòa, Đồng Nai", "Vĩnh Long, Vĩnh Long", "Nha Trang, Khánh Hòa"];
 const DAN = ["", "", "", "", "Giao giờ hành chính giúp mình", "Gọi trước khi giao", "Gói làm quà giúp mình", "Giao sau 18 giờ"];
 
-export function donMau({ san_pham, ma_giam = [], cai_dat, ngay = 150, soDon = 170, soKhach = 74, hat = 7 }) {
+export function donMau({ san_pham, ma_giam = [], cai_dat, ngay = 150, soDon = 170, soKhach = 150, hat = 7, chu = "Tài" }) {
   let s = hat;
   const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   const lay = (ds) => ds[Math.floor(rnd() * ds.length)];
@@ -55,6 +55,6 @@ export function donMau({ san_pham, ma_giam = [], cai_dat, ngay = 150, soDon = 17
   const dau = new Map();
   for (const d of don) dau.has(d.sdt) || dau.set(d.sdt, d.tao_luc);
   const co = khach.filter((k) => dau.has(k.sdt)).map((k) => ({ ...k, tao_luc: dau.get(k.sdt), sua_luc: dau.get(k.sdt) }));
-  const nhat_ky = don.slice(-14).flatMap((d) => d.lich_su.map((l, j) => ({ luc: l.luc, ai: j ? "Tài" : d.nguon === "web" ? "Khách ngoài web" : "Tài", viec: j ? "sua" : "them", bang: "don", doi_tuong: d.id, ten: d.id, ghi: j ? "trang_thai" : "" }))).sort((a, b) => b.luc.localeCompare(a.luc)).map((n, i) => ({ id: i + 1, ...n }));
+  const nhat_ky = don.slice(-14).flatMap((d) => d.lich_su.map((l, j) => ({ luc: l.luc, ai: !j && d.nguon === "web" ? "Khách ngoài web" : chu, viec: j ? "sua" : "them", bang: "don", doi_tuong: d.id, ten: d.id, ghi: j ? "trang_thai" : "" }))).sort((a, b) => b.luc.localeCompare(a.luc)).map((n, i) => ({ id: i + 1, ...n }));
   return { don: don.reverse(), khach: co, nhat_ky };
 }

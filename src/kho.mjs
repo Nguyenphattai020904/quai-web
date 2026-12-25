@@ -24,7 +24,7 @@ const seed = () => {
     { id: 1, ten: "Tài", tai_khoan: "chu", vai_tro: "chu", bat: true, mat_khau: "chu-quai" },
     { id: 2, ten: "Lan", tai_khoan: "nhanvien", vai_tro: "nhan_vien", bat: true, mat_khau: "nhan-vien" },
   ]);
-  return { ...goc, ma_giam, nhan_vien, ...donMau({ san_pham: goc.san_pham, ma_giam, cai_dat: goc.cai_dat[0], soKhach: 150 }) };
+  return { ...goc, ma_giam, nhan_vien, ...donMau({ san_pham: goc.san_pham, ma_giam, cai_dat: goc.cai_dat[0] }) };
 };
 
 export const store = khoMay({ key: "quai-kho", version: 1, seed, hooks, newId, nameOf });

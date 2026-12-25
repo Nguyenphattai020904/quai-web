@@ -42,8 +42,20 @@ function chuyenKho(moi, cu, res) {
     const sp = res.san_pham.find((s) => s.id === id);
     if (!sp) continue; // sản phẩm đã xóa thì đơn cũ vẫn giữ nguyên chữ
     const con = (sp.ton[bt] ?? 0) + n;
-    if (n < 0 && con < 0) throw { loi: `${sp.ten} chỉ còn ${sp.ton[bt] ?? 0}, không đủ cho đơn này.` };
+    if (n < 0 && con < 0) {
+      const mon = `${sp.ten} ${bienThe(sp).find((b) => o(b.mau, b.co) === bt)?.ten.toLowerCase() ?? ""}`.trim();
+      throw { loi: sp.ton[bt] > 0 ? `${mon} chỉ còn ${sp.ton[bt]}, không đủ cho đơn này.` : `${mon} vừa hết hàng.` };
+    }
     sp.ton[bt] = con;
+  }
+}
+/** Mã giảm giá tính một lượt cho mỗi đơn còn sống: hủy, xóa hoặc gỡ mã thì trả lại lượt. */
+function chuyenLuot(moi, cu, res) {
+  const ma = (don) => (don && don.trang_thai !== "huy" ? don.giam?.ma : undefined);
+  if (ma(moi) === ma(cu)) return;
+  for (const [id, n] of [[ma(cu), -1], [ma(moi), 1]]) {
+    const m = id && res.ma_giam?.find((x) => x.id === id);
+    if (m) m.da_dung = Math.max(0, (m.da_dung ?? 0) + n);
   }
 }
 const nhoKhach = (don, res) => {
@@ -57,12 +69,17 @@ export const hooks = {
     save(moi, cu, res) {
       if (!moi.hang?.length) throw { o: { hang: "Đơn cần ít nhất một món." } };
       chuyenKho(moi, cu, res);
+      chuyenLuot(moi, cu, res);
       nhoKhach(moi, res);
       moi.lich_su ??= [];
       if (moi.trang_thai !== cu?.trang_thai) moi.lich_su = [...moi.lich_su, { luc: new Date().toISOString(), tt: moi.trang_thai }];
       if (moi.trang_thai === "xong") moi.da_tra = true;
     },
-    remove: (don, res) => chuyenKho({ ...don, trang_thai: "huy" }, don, res),
+    remove(don, res) {
+      const huy = { ...don, trang_thai: "huy" };
+      chuyenKho(huy, don, res);
+      chuyenLuot(huy, don, res);
+    },
   },
   nhom: {
     remove(n, res) {
@@ -98,7 +115,7 @@ export function datDon(store, { ten, sdt, dia_chi, loi_nhan = "", tra = "cod", h
     const nay = new Date().toISOString();
     const mon = hang.map((i) => {
       const sp = res.san_pham.find((s) => s.id === i.sp);
-      if (!sp?.hien) throw { loi: "Có món vừa ngừng bán. Bạn bỏ món đó khỏi giỏ rồi đặt lại." };
+      if (!sp?.hien) throw { loi: `${sp?.ten ?? "Có món"} vừa ngừng bán. Bạn bỏ món đó khỏi giỏ rồi đặt lại.` };
       return { sp: i.sp, mau: i.mau, co: i.co ?? "", ten: [sp.ten, sp.mau.find((m) => m.id === i.mau)?.ten.toLowerCase(), i.co && `cỡ ${i.co}`].filter(Boolean).join(", "), gia: sp.gia, sl: i.sl };
     });
     const tien = tongHang({ hang: mon });
@@ -107,10 +124,10 @@ export function datDon(store, { ten, sdt, dia_chi, loi_nhan = "", tra = "cod", h
       const kq = kiemMa(res.ma_giam, ma, tien);
       if (kq.loi) throw kq;
       giam = kq;
-      res.ma_giam.find((m) => m.id === kq.ma).da_dung++;
     }
     const don = { id: donMoi(null, res), ten, sdt, dia_chi, loi_nhan, nguon: "web", tra, da_tra: false, trang_thai: "moi", hang: mon, giam, phi_giao: phiGiao(cd, tien), ghi_chu: "", lich_su: [{ luc: nay, tt: "moi" }], tao_luc: nay, sua_luc: nay };
     chuyenKho(don, null, res);
+    chuyenLuot(don, null, res);
     nhoKhach(don, res);
     res.don.unshift(don);
     log("them", "don", don);
