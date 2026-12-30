@@ -11,7 +11,7 @@ Website bán hàng mẫu: xem túi, bỏ giỏ, đặt thử, có trang quản t
 - **Bản mẫu:** thương hiệu, giá và thông tin cửa hàng là giả định, không bán hàng thật
 - **Bản quyền:** mã để xem và tham khảo. Muốn dùng lại thì hỏi tôi trước. Phông, ảnh, mẫu 3D của người khác theo giấy phép riêng của họ
 
-Lệnh nào có đường dẫn `D:/TAI/...` thì dùng công cụ trên máy của tôi, không nằm trong kho này. Chạy và build web thì không cần tới.
+**Dùng agent (Claude Code, Codex…) để sửa web này:** mở thư mục này rồi giao việc. Claude Code tự đọc `CLAUDE.md`; agent khác thì bảo nó "đọc README.md và AGENTS.md rồi làm".
 
 ---
 
@@ -26,6 +26,13 @@ npm run build      # ra thư mục dist/
 ```
 
 `npm run dev` và `astro preview` không gửi header trong `public/_headers`. Muốn thử đúng CSP thì phải phục vụ `dist/` kèm file đó.
+
+## Thiết kế theo ý nào
+
+- **Khách của trang:** người mua túi, coi trên điện thoại. Họ muốn biết túi hợp đi đâu, đựng vừa gì, đeo lên dài tới chỗ nào.
+- **Điểm nhấn:** đặt thử từ đầu tới cuối: xem túi, bỏ giỏ, đặt, rồi vào trang quản trị thấy đơn vừa đặt và sửa được giá, hàng, chữ.
+- **Nhìn:** xanh rêu đậm, nền sáng trùng nền ảnh studio để chiếc túi như đặt ngay trên trang. Chữ Archivo khổ hẹp, to. Túi đung đưa theo quai.
+- **Giữ nguyên khi sửa:** ảnh túi là vai chính, nền trang phải trùng nền ảnh. Dữ liệu cửa hàng và trang quản trị đọc chung một kho.
 
 ## Đăng nhập thử ở `/quan-tri/`
 
@@ -50,7 +57,7 @@ Các ô trong `localStorage`: `quai-kho` (kho), `quai-gio` (giỏ hàng), `quai-
 
 ## Trang quản trị
 
-`src/quan-tri/` là bản chép của bộ dùng chung ở `D:\TAI\quan-tri`. Không sửa ở đây, lần chép sau sẽ ghi đè. Phần riêng của Quai:
+`src/quan-tri/` là bản chép của bộ quản trị dùng chung cho mấy web của Tài. Sửa ở đây thì ghi lại đã sửa gì để Tài chép về bộ chung, không thì lần chép sau ghi đè mất. Phần riêng của Quai:
 
 - `src/scripts/quan-tri.js`: tên, tài khoản thử, các ô nội dung trang chủ
 - `src/quan-tri-quai.css`: màu, chữ, trang đăng nhập
@@ -58,7 +65,14 @@ Các ô trong `localStorage`: `quai-kho` (kho), `quai-gio` (giỏ hàng), `quai-
 Kiểm trang quản trị trên bản đã build:
 
 ```
-node D:\TAI\quan-tri\kiem-shop.mjs http://localhost:4322/quan-tri/ <thư mục để hình>
+node kiem/quan-tri.mjs      # hình cất ở kiem/hinh/
+```
+
+## Kiểm
+
+```
+npm run build
+npm run kiem       # cần Google Chrome cài sẵn trên máy
 ```
 
 ## Ảnh

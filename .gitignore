@@ -6,3 +6,4 @@ dist/
 .env*
 # Ảnh gốc Pexels, tải lại được theo mã trong anh/xu-ly.mjs
 anh/goc/
+kiem/hinh/
