@@ -1,4 +1,19 @@
-# Quai, cửa hàng túi xách mẫu
+# Quai, cửa hàng túi xách
+
+**Xem demo: https://quai.nguyenphattai.id.vn**
+
+[![Quai, cửa hàng túi xách](public/chia-se.jpg)](https://quai.nguyenphattai.id.vn)
+
+Website bán hàng mẫu: xem túi, bỏ giỏ, đặt thử, có trang quản trị đăng nhập được.
+
+- **Công nghệ:** Astro, CSS thuần, JavaScript, Cloudflare Workers
+- **Người làm:** Nguyễn Phát Tài, https://nguyenphattai.id.vn
+- **Bản mẫu:** thương hiệu, giá và thông tin cửa hàng là giả định, không bán hàng thật
+- **Bản quyền:** mã để xem và tham khảo. Muốn dùng lại thì hỏi tôi trước. Phông, ảnh, mẫu 3D của người khác theo giấy phép riêng của họ
+
+Lệnh nào có đường dẫn `D:/TAI/...` thì dùng công cụ trên máy của tôi, không nằm trong kho này. Chạy và build web thì không cần tới.
+
+---
 
 Website bán hàng mẫu, kèm trang quản trị có đăng nhập. Không bán hàng thật. Mọi thứ người xem thêm, sửa hay đặt chỉ nằm trong trình duyệt của họ.
 
